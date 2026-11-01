@@ -2,8 +2,8 @@ import { Link } from "react-router-dom";
 import { useAuth } from "../Context/AuthProvider";
 import { useTheme } from "../Context/ThemeContext";
 import { ButtonHover } from "../components/ButtonHover";
-import { Coins, HardDrives } from "phosphor-react";
-import { GetButtonState } from "../components/GetButtonState";
+import { Coins, HardDrives, Tray } from "phosphor-react";
+// import { GetButtonState } from "../components/GetButtonState";
 
 export function Navigation() {
   const { darkMode } = useTheme();
@@ -34,12 +34,21 @@ export function Navigation() {
           </div>
 
         </Link>
+        <Link to={"/feed"}>
+          <div className="wrapper">
+            <div className="link_wrapper">
+              <ButtonHover name={"ENTREGAS"} icon={<Tray size={36} color={darkMode ? "#7658ea" : "#5c46b2"} weight="duotone" />} />
 
-        <div className="wrapper">
+            </div>
+          </div>
+
+        </Link>
+
+        {/* <div className="wrapper">
         
           <GetButtonState />
 
-        </div>
+        </div> */}
 
       </main>
 

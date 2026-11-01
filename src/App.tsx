@@ -18,6 +18,7 @@ import { Relatorio } from "./pages/Relatorio";
 import { Navigation } from "./pages/Navigation";
 import { UserInformation } from "./pages/UserInformation";
 import { ProductProvider } from "./Context/DataContext";
+import { Feed } from "./pages/Feed";
 
 function App() {
   const { state } = useAuth();
@@ -77,6 +78,8 @@ function App() {
               />
 
               <Route path="/" element={loading ? <Loader /> : <Navigation />} />
+              <Route path="/feed" element={loading ? <Loader /> : <Feed />} />
+
               <Route
                 path="/config"
                 element={loading ? <Loader /> : <Config />}

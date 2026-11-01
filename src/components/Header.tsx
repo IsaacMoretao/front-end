@@ -15,6 +15,8 @@ import {
   UserCircle,
   PresentationChart,
   NotePencil,
+  Tray,
+  
 } from "phosphor-react";
 import { Link, useLocation } from "react-router-dom";
 import { api } from "../lib/axios";
@@ -63,28 +65,33 @@ export function Header() {
   } else if (path.endsWith("/Relatorio")) {
     title = "RELATORIO";
     report = "hidden";
+  } else if (path.endsWith("/feed")) {
+    title = "FEED";
   } else if (path.endsWith("/myself")) {
     title = "MEUS DADOS";
   } else {
     title = "...";
   }
 
-  const getIcon = (path: string) => {
-    if (path.endsWith("/home") || path.endsWith("/")) {
-      return <House size={35} color="#fff" weight="duotone" />;
-    } else if (/\/sala($|\/.*)/.test(path)) {
-      return <ChalkboardTeacher size={36} color="#fff" weight="duotone" />;
-    } else if (path.endsWith("/config")) {
-      return <Gear size={36} color="#fff" weight="duotone" />;
-    } else if (path.endsWith("/galardao")) {
-      return <Coins size={36} color="#fff" weight="duotone" />;
-    } else if (path.endsWith("/admin")) {
-      return <PresentationChart size={36} color="#fff" weight="duotone" />;
-    } else if (path.endsWith("/myself")) {
-      return <UserCircle size={36} color="#fff" weight="duotone" />
-    }
-    return null;
-  };
+const getIcon = (path: string) => {
+  if (path.endsWith("/home") || path.endsWith("/")) {
+    return <House size={35} color="#fff" weight="duotone" />;
+  } else if (/\/sala($|\/.*)/.test(path)) {
+    return <ChalkboardTeacher size={36} color="#fff" weight="duotone" />;
+  } else if (path.endsWith("/config")) {
+    return <Gear size={36} color="#fff" weight="duotone" />;
+  } else if (path.endsWith("/galardao")) {
+    return <Coins size={36} color="#fff" weight="duotone" />;
+  } else if (path.endsWith("/admin")) {
+    return <PresentationChart size={36} color="#fff" weight="duotone" />;
+  } else if (path.endsWith("/feed")) {
+    return <Tray size={36} color="#fff" weight="duotone" />;
+  } else if (path.endsWith("/myself")) {
+    return <UserCircle size={36} color="#fff" weight="duotone" />;
+  }
+
+  return null;
+};
 
   const handleClose = () => {
     if (preview) URL.revokeObjectURL(preview);
