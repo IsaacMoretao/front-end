@@ -9,6 +9,7 @@ import {
   UploadSimple,
   WarningCircle,
   Spinner,
+  XCircle,
 } from "phosphor-react";
 
 import { useTheme } from "../Context/ThemeContext";
@@ -17,6 +18,7 @@ import { useAuth } from "../Context/AuthProvider";
 import { useGetTopics } from "../http/types/useGetTopics";
 import { useGetMySubmissions } from "../http/types/useGetMySubmissions";
 import { useSubmitDocument } from "../http/types/useSubmitDocument";
+import { useCancelSubmission } from "../http/types/useCancelSubmission";
 
 export function Feed() {
   const { darkMode } = useTheme();
@@ -41,6 +43,7 @@ export function Feed() {
   } = useGetMySubmissions({ userId });
 
   const submitDocument = useSubmitDocument();
+  const cancelSubmission = useCancelSubmission();
 
   const isLoading = loadingTopics || loadingSubmissions;
   const isDark = darkMode;
@@ -65,6 +68,31 @@ export function Feed() {
     return submissions.find(
       (submission) => submission.topicId === topicId
     );
+  }
+
+  async function handleCancelSubmission(topicId: number) {
+  const confirmed = window.confirm(
+    "Tem certeza que deseja cancelar o envio deste documento?"
+  );
+
+  if (!confirmed) return;
+
+  try {
+    await cancelSubmission.mutateAsync({
+      userId,
+      topicId,
+    });
+
+    alert("Envio cancelado com sucesso!");
+  } catch (error) {
+    console.error("Erro ao cancelar envio:", error);
+
+    alert(
+      error instanceof Error
+        ? error.message
+        : "Não foi possível cancelar o envio."
+    );
+  }
   }
 
   function handleFileChange(topicId: number, file: File | undefined) {
@@ -320,42 +348,105 @@ export function Feed() {
 
                     {/* Informações da entrega */}
                     {delivered && submission ? (
+                      
                       <div className="mt-auto space-y-3">
 
-                        <div
-                          className={`rounded-lg border p-3 sm:p-4 ${
-                            isDark
-                              ? "border-green-900 bg-green-950/30"
-                              : "border-green-200 bg-green-50"
-                          }`}
-                        >
-                          <div className="flex items-center gap-2 text-green-600">
-                            <CheckCircle size={19} weight="fill" />
+  <div
+    className={`overflow-hidden rounded-xl border ${
+      isDark
+        ? "border-green-900/70 bg-gray-800"
+        : "border-green-200 bg-white"
+    }`}
+  >
+    {/* Cabeçalho */}
+    <div
+      className={`flex items-center gap-3 border-b px-4 py-3 ${
+        isDark
+          ? "border-green-900/50 bg-green-950/30"
+          : "border-green-100 bg-green-50"
+      }`}
+    >
+      <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-green-100 text-green-600">
+        <CheckCircle size={21} weight="fill" />
+      </div>
 
-                            <span className="text-sm font-semibold">
-                              Documento enviado
-                            </span>
-                          </div>
+      <div className="min-w-0 flex-1">
+        <p className="text-sm font-semibold text-green-700 dark:text-green-400">
+          Documento enviado
+        </p>
 
-                          <p className={`mt-2 break-all text-sm ${mutedTextClass}`}>
-                            {submission.fileName}
-                          </p>
+        <p className={`text-xs ${mutedTextClass}`}>
+          Sua entrega foi registrada com sucesso.
+        </p>
+      </div>
+    </div>
 
-                          <p className={`mt-2 text-xs leading-relaxed ${mutedTextClass}`}>
-                            Enviado em:{" "}
-                            {new Date(submission.submittedAt).toLocaleString("pt-BR")}
-                          </p>
+    {/* Informações */}
+    <div className="p-4">
+      <div className="flex min-w-0 items-center gap-3">
+        <div
+          className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-lg ${
+            isDark
+              ? "bg-gray-700 text-blue-400"
+              : "bg-blue-50 text-blue-600"
+          }`}
+        >
+          <FileText size={22} weight="duotone" />
+        </div>
 
-                          <a
-                            href={submission.fileUrl}
-                            target="_blank"
-                            rel="noreferrer"
-                            className="mt-4 inline-flex min-h-10 items-center gap-2 text-sm font-semibold text-blue-500 hover:underline"
-                          >
-                            <FileText size={17} />
-                            Visualizar documento
-                          </a>
-                        </div>
+        <div className="min-w-0 flex-1">
+          <p className="break-all text-sm font-semibold">
+            {submission.fileName}
+          </p>
+
+          <p className={`mt-1 text-xs ${mutedTextClass}`}>
+            Enviado em{" "}
+            {new Date(submission.submittedAt).toLocaleString("pt-BR")}
+          </p>
+        </div>
+      </div>
+
+      {/* Ações */}
+      <div className="mt-5 grid grid-cols-1 gap-2 sm:grid-cols-2">
+
+        {/* Visualizar */}
+        <a
+          href={submission.fileUrl}
+          target="_blank"
+          rel="noreferrer"
+          className="flex min-h-11 items-center justify-center gap-2 rounded-lg bg-blue-600 px-4 py-2.5 text-sm font-semibold text-white transition-all hover:bg-blue-700 active:scale-[0.98]"
+        >
+          <FileText size={18} weight="bold" />
+          Visualizar documento
+        </a>
+
+        {/* Cancelar envio */}
+        <button
+          type="button"
+          onClick={() => handleCancelSubmission(topic.id)}
+          disabled={cancelSubmission.isPending}
+          className={`flex min-h-11 items-center justify-center gap-2 rounded-lg border px-4 py-2.5 text-sm font-semibold transition-all active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50 ${
+            isDark
+              ? "border-red-900/70 bg-red-950/20 text-red-400 hover:bg-red-950/50"
+              : "border-red-200 bg-red-50 text-red-600 hover:border-red-300 hover:bg-red-100"
+          }`}
+        >
+          {cancelSubmission.isPending ? (
+            <>
+              <Spinner size={18} className="animate-spin" />
+              Cancelando...
+            </>
+          ) : (
+            <>
+              <XCircle size={18} weight="bold" />
+              Cancelar envio
+            </>
+          )}
+        </button>
+
+      </div>
+    </div>
+  </div>
 
                       </div>
                     ) : (
