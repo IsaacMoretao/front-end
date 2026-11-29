@@ -15,17 +15,14 @@ export function ModalResponse({
   status,
   response,
 }: ResponseModalProps) {
-  const [visible, setVisible] = useState(open);
   const [closing, setClosing] = useState(false);
 
   useEffect(() => {
     if (!open) {
-      setVisible(false);
       setClosing(false);
       return;
     }
 
-    setVisible(true);
     setClosing(false);
 
     const closeTimer = setTimeout(() => {
@@ -33,7 +30,6 @@ export function ModalResponse({
     }, 2700);
 
     const removeTimer = setTimeout(() => {
-      setVisible(false);
       onClose();
     }, 3000);
 

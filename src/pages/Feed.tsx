@@ -24,7 +24,7 @@ export function Feed() {
   const { state } = useAuth();
   const [modalOpen, setModalOpen] = useState(false);
   const [modalData, setModalData] = useState<{
-    status: "success" | "error";
+    status: "success" | "error" | "info" | "warning";
     message: string;
   }>({
     status: "success",
@@ -97,7 +97,7 @@ export function Feed() {
       // Atualiza os dados das entregas
       await refetchSubmissions();
       setModalData({
-        status: "success",
+        status: "info",
         message: `Envio cancelado com sucesso!`,
       });
 
